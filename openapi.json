@@ -1,0 +1,208 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Finance Calculator API",
+    "version": "1.0.0",
+    "description": "API for computing invoice totals based on billable hours, rates, and cost factors."
+  },
+  "jsonSchemaDialect": "http://json-schema.org/draft-07/schema#",
+  "paths": {
+    "/api/calc": {
+      "post": {
+        "summary": "Calculate project totals",
+        "description": "Accepts billing inputs, validates them, and returns derived totals for invoicing.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalcRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculation succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalcResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request body was invalid JSON or failed schema validation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Currency": {
+        "type": "string",
+        "enum": ["GBP", "EUR", "USD"],
+        "description": "Three-letter currency code used for display."
+      },
+      "CalcRequest": {
+        "type": "object",
+        "required": [
+          "hours",
+          "ratePerHour",
+          "fixedCosts",
+          "overheadPct",
+          "taxPct",
+          "discountPct",
+          "currency"
+        ],
+        "properties": {
+          "hours": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Total number of billable hours."
+          },
+          "ratePerHour": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000,
+            "description": "Hourly billing rate."
+          },
+          "fixedCosts": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Fixed project costs (tools, subscriptions, etc.)."
+          },
+          "overheadPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Overhead percentage applied to labor plus fixed costs."
+          },
+          "taxPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Tax percentage applied after discounts."
+          },
+          "discountPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Discount percentage applied to the subtotal."
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CalcResult": {
+        "type": "object",
+        "required": [
+          "subtotal",
+          "discount",
+          "preTaxTotal",
+          "tax",
+          "grandTotal",
+          "breakEvenHours"
+        ],
+        "properties": {
+          "subtotal": {
+            "type": "number",
+            "description": "Subtotal comprised of labor, fixed costs, and overhead."
+          },
+          "discount": {
+            "type": "number",
+            "description": "Discount amount deducted from the subtotal."
+          },
+          "preTaxTotal": {
+            "type": "number",
+            "description": "Total after discount but before tax."
+          },
+          "tax": {
+            "type": "number",
+            "description": "Tax amount calculated on the pre-tax total."
+          },
+          "grandTotal": {
+            "type": "number",
+            "description": "Final total including taxes."
+          },
+          "breakEvenHours": {
+            "type": "number",
+            "description": "Calculated hours needed to cover fixed costs and overhead."
+          }
+        },
+        "additionalProperties": false
+      },
+      "CalcResponse": {
+        "type": "object",
+        "required": ["currency", "input", "result"],
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "input": {
+            "$ref": "#/components/schemas/CalcRequest"
+          },
+          "result": {
+            "$ref": "#/components/schemas/CalcResult"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ValidationIssue": {
+        "type": "object",
+        "required": ["code", "path", "message"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Zod issue code."
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                { "type": "string" },
+                { "type": "number" }
+              ]
+            },
+            "description": "JSON pointer segments leading to the invalid field."
+          },
+          "message": {
+            "type": "string",
+            "description": "Human-readable validation message."
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "High-level error description (e.g., invalid JSON)."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationIssue"
+            },
+            "description": "Detailed validation issues when schema validation fails."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

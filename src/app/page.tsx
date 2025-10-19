@@ -54,42 +54,53 @@ export default function Home() {
     <main className="mx-auto max-w-3xl p-6 space-y-6">
       <Card>
         <CardHeader><CardTitle>Financial Calculator</CardTitle></CardHeader>
+
         <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="hours">Hours</Label>
-            <Input id="hours" value={form.hours} onChange={onChange("hours")} inputMode="numeric" />
+          {/* make each field a flex row so labels align — adjust w-32 to taste */}
+          <div className="flex items-center space-x-3">
+            <Label htmlFor="hours" className="w-32 text-right text-sm font-medium">Hours</Label>
+            <Input id="hours" value={form.hours} onChange={onChange("hours")} inputMode="numeric" className="flex-1" />
           </div>
-          <div>
-            <Label htmlFor="rate">Rate per hour</Label>
-            <Input id="rate" value={form.ratePerHour} onChange={onChange("ratePerHour")} inputMode="decimal" />
+
+          <div className="flex items-center space-x-3">
+            <Label htmlFor="rate" className="w-32 text-right text-sm font-medium">Rate per hour</Label>
+            <Input id="rate" value={form.ratePerHour} onChange={onChange("ratePerHour")} inputMode="decimal" className="flex-1" />
           </div>
-          <div>
-            <Label htmlFor="fixed">Fixed costs</Label>
-            <Input id="fixed" value={form.fixedCosts} onChange={onChange("fixedCosts")} inputMode="decimal" />
+
+          <div className="flex items-center space-x-3">
+            <Label htmlFor="fixed" className="w-32 text-right text-sm font-medium">Fixed costs</Label>
+            <Input id="fixed" value={form.fixedCosts} onChange={onChange("fixedCosts")} inputMode="decimal" className="flex-1" />
           </div>
-          <div>
-            <Label htmlFor="overhead">Overhead %</Label>
-            <Input id="overhead" value={form.overheadPct} onChange={onChange("overheadPct")} inputMode="decimal" />
+
+          <div className="flex items-center space-x-3">
+            <Label htmlFor="overhead" className="w-32 text-right text-sm font-medium">Overhead %</Label>
+            <Input id="overhead" value={form.overheadPct} onChange={onChange("overheadPct")} inputMode="decimal" className="flex-1" />
           </div>
-          <div>
-            <Label htmlFor="tax">Tax %</Label>
-            <Input id="tax" value={form.taxPct} onChange={onChange("taxPct")} inputMode="decimal" />
+
+          <div className="flex items-center space-x-3">
+            <Label htmlFor="tax" className="w-32 text-right text-sm font-medium">Tax %</Label>
+            <Input id="tax" value={form.taxPct} onChange={onChange("taxPct")} inputMode="decimal" className="flex-1" />
           </div>
-          <div>
-            <Label htmlFor="discount">Discount %</Label>
-            <Input id="discount" value={form.discountPct} onChange={onChange("discountPct")} inputMode="decimal" />
+
+          <div className="flex items-center space-x-3">
+            <Label htmlFor="discount" className="w-32 text-right text-sm font-medium">Discount %</Label>
+            <Input id="discount" value={form.discountPct} onChange={onChange("discountPct")} inputMode="decimal" className="flex-1" />
           </div>
-          <div className="md:col-span-2">
-            <Label>Currency</Label>
-            <Select value={form.currency} onValueChange={(v) => setForm(f => ({ ...f, currency: v }))}>
-              <SelectTrigger><SelectValue placeholder="Currency" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="GBP">GBP £</SelectItem>
-                <SelectItem value="EUR">EUR €</SelectItem>
-                <SelectItem value="USD">USD $</SelectItem>
-              </SelectContent>
-            </Select>
+
+          <div className="md:col-span-2 flex items-center space-x-3">
+            <Label className="w-32 text-right text-sm font-medium">Currency</Label>
+            <div className="flex-1">
+              <Select value={form.currency} onValueChange={(v) => setForm(f => ({ ...f, currency: v }))}>
+                <SelectTrigger><SelectValue placeholder="Currency" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="GBP">GBP £</SelectItem>
+                  <SelectItem value="EUR">EUR €</SelectItem>
+                  <SelectItem value="USD">USD $</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
+
           <div className="md:col-span-2">
             <Button onClick={calculate} disabled={loading}>{loading ? "Calculating…" : "Calculate"}</Button>
           </div>

@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import type { CalcOutput } from "@/lib/calc";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 
-type Result = {
-  subtotal: number; discount: number; preTaxTotal: number; tax: number; grandTotal: number; breakEvenHours: number;
-} | null;
+type Result = CalcOutput | null;
 
 export default function Home() {
   const [form, setForm] = useState({
@@ -40,7 +39,10 @@ export default function Home() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(JSON.stringify(data));
-      setResult(data);
+      if (!data || typeof data !== "object" || !("result" in data)) {
+        throw new Error("Malformed response from /api/calc");
+      }
+      setResult((data as { result: CalcOutput }).result);
     } catch (e) {
       console.error(e);
       setResult(null);
